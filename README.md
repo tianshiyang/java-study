@@ -6,7 +6,8 @@
 
 - [3 面向对象编程](src/main/java/org/example/chapter03_oop/README.md)
 - [3.1 面向对象基础 · 14 个小节](src/main/java/org/example/chapter03_oop/section01_basic/README.md)
-- [3.1.1 方法 · 从这里开始练习](src/main/java/org/example/chapter03_oop/section01_basic/lesson01_method/README.md)
+- [3.1.1 方法](src/main/java/org/example/chapter03_oop/section01_basic/lesson01_method/README.md)
+- [3.1.2 构造方法 · 当前练习](src/main/java/org/example/chapter03_oop/section01_basic/lesson02_constructor/README.md)
 
 ## 练习节奏
 
