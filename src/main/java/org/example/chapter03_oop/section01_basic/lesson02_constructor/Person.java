@@ -22,6 +22,7 @@ public class Person {
     }
 
     public String getName() {
+        System.out.println("this实际类型" + this.getClass().getSimpleName());
         return this.name;
     }
 
