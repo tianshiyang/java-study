@@ -2,51 +2,112 @@
 
 [廖雪峰 Java 教程原文](https://liaoxuefeng.com/books/java/oop/basic/method/index.html)
 
-## 用方法管理对象的状态
+## 在 IDEA 里运行取票示例
 
-原文用 `Person.setAge()` 检查年龄。把这个例子放到后端，网页、批量导入和后台任务都可能更新同一个对象。网页可以提前提示错误，对象的方法负责保证每个入口最终遵守同一条规则。这条在每次操作完成后都应成立的规则，叫作对象的**不变量**。
+票盒里一开始有 3 张票。每次取票都要说明想取几张。打开 [TicketBoxDemo.java](TicketBoxDemo.java)，按聊天中的完整示例手写，再点 `main` 左侧的绿色三角运行。
 
-`public` 方法是其他代码可以依赖的入口。设计时先写清楚**方法契约**，包括接受哪些输入、成功后改了什么、失败怎么报告、失败后对象处于什么状态。`private` 方法适合封装内部检查或计算，调用方只需要知道对外行为。简单数据载体可以用 setter。业务操作有额外规则时，`cancel()` 或 `changeAddress(...)` 能更准确地表达意图。
+```text
+true
+1
+false
+1
+```
 
-查询方法也有契约。比如及格人数可以根据成绩算出来。数据规模小时按需计算，只有一份成绩需要维护。要是另外保存人数，每条修改成绩的路径还得保证两份数据一致。
+### 跟着第一行走进方法
 
-## 实例、参数与返回值
+```java
+TicketBox box = new TicketBox();
+System.out.println(box.takeTickets(2));
+```
 
-调用 `first.cancel()` 时，方法体内的 `this` 就是 `first` 指向的对象。换成另一个对象调用，同样的方法体会操作那个对象的状态。`static` 方法没有当前实例。参数与字段同名时，`name = name` 会给参数自身赋值，`this.name` 才能明确访问字段。
+`new TicketBox()` 创建一个票盒。因为类里写了 `private int remaining = 3;`，这个新盒子里的余票数从 3 开始。变量 `box` 让我们可以访问它。Java 执行第二行时，先执行括号里的 `box.takeTickets(2)`，再把结果交给 `println`。
 
-实参按位置绑定形参，类型要能按 Java 的调用规则转换。例如 `int` 可以传给 `long` 形参，常规方法调用里 `long` 值不能自动缩窄成 `int`。`void` 表示没有返回值，仍可用 `return;` 提前结束。`boolean` 适合表达只有两种结果的操作，但要写清 `false` 的含义。调用方需要区分失败原因时，可以考虑返回更具体的结果。
+```java
+public boolean takeTickets(int amount) {
+    if (amount <= 0 || amount > this.remaining) {
+        return false;
+    }
+    this.remaining -= amount;
+    return true;
+}
+```
 
-## 值传递与可变参数
+- `public` 让示例的 `main` 可以调用这个方法。
+- `boolean` 说明这个方法交回一个 `true` 或 `false`。
+- `int amount` 是形参。调用时写的 `2` 是实参。方法开始运行时，`amount` 里就是 2。
+- `this` 指向这次调用的那个票盒，所以 `this.remaining` 读写的是 `box` 所指票盒的余票。
 
-Java 调用时总是**复制值给形参**。`int` 复制数字。数组变量复制引用值，调用者和方法可以借这两个变量访问同一个数组。
+| 调用 | 进入方法时的余票 | 经过的语句 | 返回值 | 调用后的余票 |
+| --- | --- | --- | --- | --- |
+| 第一次 `box.takeTickets(2)` | 3 | 2 大于 0，且够取。执行 `this.remaining -= amount`，把 3 改成 1。 | `true` | 1 |
+| 第二次 `box.takeTickets(2)` | 1 | 只剩 1 张，进入 `if`。遇到 `return false;` 就退出方法。 | `false` | 1 |
 
-| 方法内的操作 | 调用方看到什么 |
+`getRemaining()` 负责读余票，把结果交给调用它的代码。打印由 `main` 负责。后端网页和后台任务也可以调用取票方法，再各自决定怎样使用结果。成功取票会扣掉指定张数，失败时余票原样保留，这就是取票方法的**契约**，也就是它每次调用时对调用方的承诺。
+
+### 改一行，看看谁能动余票
+
+可以在 `main` 最后一行临时写下 `box.remaining = -1;`。IDEA 会报字段是 `private`。删掉这行后试一下 `box.takeTickets(-1)`，观察它的返回值和取票之后的余票。字段设为 `private`，加上方法内的检查，两个地方一起把「余票不能小于 0」这条规则守住。规则增长后，可以把判断提取成类内部的 `private` 方法。
+
+再试一次 `TicketBox another = new TicketBox();`，打印 `another.getRemaining()`。它会得到 3。每个盒子有自己的 `remaining`，哪一个对象收到调用，方法体里的 `this` 就指向哪一个。字段与参数重名时，可以通过 `this.字段名` 明确读写对象字段。
+
+## 用两次调用看懂参数怎么传
+
+把下面两个方法临时加到 `TicketBoxDemo` 中，与 `main` 并列。这里用 `static` 让它们能从 `main` 直接调用。 `void` 表示方法执行完没有值交回给调用方。
+
+```java
+private static void changeNumber(int number) {
+    number = 9;
+}
+
+private static void changeFirst(int[] numbers) {
+    numbers[0] = 9;
+}
+```
+
+在 `main` 的最后加上这几行观察结果，试完可以删掉。
+
+```java
+int value = 3;
+int[] values = {3};
+changeNumber(value);
+changeFirst(values);
+System.out.println(value);     // 3
+System.out.println(values[0]); // 9
+```
+
+两次调用都在复制值。第一次把数字 3 复制给 `number`，修改 `number` 只会改方法里的那份数字。第二次复制的是数组的**引用**，可以理解为用来找到那个数组的值。
+
+```text
+main 里的 values   ──┐
+                     ├──→ 同一个数组 [3]，被改成 [9]
+方法里的 numbers    ──┘
+```
+
+如果把 `numbers[0] = 9;` 改成 `numbers = new int[]{9};`，再完整运行，最后一行会打印 3。此时方法里的 `numbers` 换成了另一个数组的引用，`values` 还指向原来的数组。业务对象将内部数组直接交给调用方时，对方也可以通过同一个引用改数组元素。需要独立数据时可以交出一个数组副本。
+
+## 可变参数接收几个数
+
+```java
+private static int count(int... values) {
+    return values.length;
+}
+```
+
+把它也临时放进示例类里，从 `main` 打印 `count(10, 20)` 和 `count()`。前者收到两个元素的数组并返回 2，后者收到空数组并返回 0。已有的 `int[]` 也可以直接传。可变参数只能有一个，并放在最后。原文说可变参数可以避免 `null`，这个说法适用于省略参数的情况。显式调用 `count((int[]) null)` 仍能编译，执行 `values.length` 时会报 `NullPointerException`。
+
+## 进阶练习 · 批量替换考试成绩
+
+用 [StudentScore.java](StudentScore.java) 保存一个学生的多次考试成绩，初始为空。每次录入提交整批成绩，分数范围为 0 到 100，60 分及格。
+
+| 方法 | 调用方可以依赖的行为 |
 | --- | --- |
-| 把 `int` 形参重新赋值 | 调用方原变量的数字保持原样 |
-| 把数组形参重新指向新数组 | 调用方原变量仍指向原数组 |
-| 修改形参所指数组的一个元素 | 调用方从同一数组读取时会看到修改 |
+| `boolean replaceScores(int... scores)` | 全部合法时按输入顺序替换整批并返回 `true`。任一项非法或传入 `null` 时返回 `false`，原成绩完整保留。空参数表示清空，返回 `true`。 |
+| `int[] getScores()` | 按录入顺序返回当前成绩。修改返回数组或录入时传入的数组，都不能改变对象已经保存的成绩。 |
+| `int getPassingCount()` | 根据当前成绩返回及格次数。 |
 
-这也解释了 `private` 数组为什么可能从 getter 泄露出去。如果方法返回内部数组的引用，调用者可以改数组元素，绕开对象的方法。对象若保存了入参的数组引用，调用者事后也能从另一头修改同一个数组。需要独立数据时，在保存输入或返回结果的边界提供副本。
+在 [ScorePractice.java](ScorePractice.java) 里自己写一个 `main`，使用同一个学生对象验收。
 
-`int...` 在方法内部当作 `int[]` 使用，同一个方法最多有一个可变参数，并且它必须放在最后。省略参数时传入空数组，传已有数组时可以共享原数组。原文提到可变参数可以避免 `null`，这里要区分两种调用。省略参数确实得到空数组，显式传 `(int[]) null` 仍可编译，方法会收到 `null`。
-
-## 练习题 · 批量录入一个学生的成绩
-
-一个学生可以有多次考试成绩。录入端每次提交这名学生的完整成绩。初始成绩为空，每项分数都是 0 到 100 的整数，60 分及格。请在成绩对象中实现下表的方法，在运行入口自己编写验证代码。两个 Java 文件只含包声明和空类。[StudentScore.java](StudentScore.java) · [ScorePractice.java](ScorePractice.java)
-
-| 对外方法 | 行为约定 |
-| --- | --- |
-| `boolean replaceScores(int... scores)` | 所有分数都合法时替换整批并返回 `true`。任一分数越界或收到 `null` 时返回 `false`，原成绩保留。空数组属于合法输入，表示清空。 |
-| `int[] getScores()` | 返回当前成绩，外部修改返回的数组时，内部成绩保持原样。 |
-| `int getPassingCount()` | 返回该学生当前的及格次数。 |
-
-将内部成绩字段设为 `private`，给范围检查设计一个 `private` 方法。保存后，调用方即使修改传进来的数组，已保存的成绩也应保持原样。
-
-用 `ScorePractice` 中自己写的 `main` 验收下列场景。
-
-1. 提交 `0、59、60、100` 后成功，当前有 2 次及格。
-2. 在同一个对象上分别提交 `80、-1`，`80、101` 和 `(int[]) null`。三次都应失败，之前的 4 个分数与及格次数保持原样。
-3. 提交一个已有的合法数组。提交后分别改动原数组和 `getScores()` 返回的数组，检查对象内部的成绩。
-4. 调用 `replaceScores()`，成功清空，及格次数为 0。
-
-写完后，发我你的运行结果，再用一句话解释“修改传入的数组为什么可能影响对象”。评审会看失败时是否保留原状态，以及调用方能否绕过校验。
+1. 提交数组 `{0, 59, 60, 100}`，返回 `true`，及格两次。
+2. 分别提交 `80, -1`、`80, 101` 和 `(int[]) null`。三次都返回 `false`，原来的四个成绩仍然存在。
+3. 修改第 1 步传入的数组，再修改 `getScores()` 返回的数组。每次修改后，重新查询仍得到最初录入的四个成绩。
+4. 调用 `replaceScores()`，返回 `true`，重新查询得到空数组和零次及格。
