@@ -1,5 +1,6 @@
 package org.example.review_transit;
 
 public interface FarePolicy {
-    void pay(int lucheng); // 支付路程
+    // 计算有效里程的票价，单位为分。
+    int fareFor(int kilometers);
 }
