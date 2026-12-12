@@ -4,7 +4,7 @@
 
 ## 在 IDEA 里运行取票示例
 
-票盒里一开始有 3 张票。每次取票都要说明想取几张。打开 [TicketBoxDemo.java](TicketBoxDemo.java)，按聊天中的完整示例手写，再点 `main` 左侧的绿色三角运行。
+票盒里一开始有 3 张票。每次取票都要说明想取几张。打开 [TicketBoxDemo.java](TicketBoxDemo.java)，按聊天中的完整示例手写，再点 `Main` 左侧的绿色三角运行。
 
 ```text
 true
@@ -32,7 +32,7 @@ public boolean takeTickets(int amount) {
 }
 ```
 
-- `public` 让示例的 `main` 可以调用这个方法。
+- `public` 让示例的 `Main` 可以调用这个方法。
 - `boolean` 说明这个方法交回一个 `true` 或 `false`。
 - `int amount` 是形参。调用时写的 `2` 是实参。方法开始运行时，`amount` 里就是 2。
 - `this` 指向这次调用的那个票盒，所以 `this.remaining` 读写的是 `box` 所指票盒的余票。
@@ -42,17 +42,17 @@ public boolean takeTickets(int amount) {
 | 第一次 `box.takeTickets(2)` | 3 | 2 大于 0，且够取。执行 `this.remaining -= amount`，把 3 改成 1。 | `true` | 1 |
 | 第二次 `box.takeTickets(2)` | 1 | 只剩 1 张，进入 `if`。遇到 `return false;` 就退出方法。 | `false` | 1 |
 
-`getRemaining()` 负责读余票，把结果交给调用它的代码。打印由 `main` 负责。后端网页和后台任务也可以调用取票方法，再各自决定怎样使用结果。成功取票会扣掉指定张数，失败时余票原样保留，这就是取票方法的**契约**，也就是它每次调用时对调用方的承诺。
+`getRemaining()` 负责读余票，把结果交给调用它的代码。打印由 `Main` 负责。后端网页和后台任务也可以调用取票方法，再各自决定怎样使用结果。成功取票会扣掉指定张数，失败时余票原样保留，这就是取票方法的**契约**，也就是它每次调用时对调用方的承诺。
 
 ### 改一行，看看谁能动余票
 
-可以在 `main` 最后一行临时写下 `box.remaining = -1;`。IDEA 会报字段是 `private`。删掉这行后试一下 `box.takeTickets(-1)`，观察它的返回值和取票之后的余票。字段设为 `private`，加上方法内的检查，两个地方一起把「余票不能小于 0」这条规则守住。规则增长后，可以把判断提取成类内部的 `private` 方法。
+可以在 `Main` 最后一行临时写下 `box.remaining = -1;`。IDEA 会报字段是 `private`。删掉这行后试一下 `box.takeTickets(-1)`，观察它的返回值和取票之后的余票。字段设为 `private`，加上方法内的检查，两个地方一起把「余票不能小于 0」这条规则守住。规则增长后，可以把判断提取成类内部的 `private` 方法。
 
 再试一次 `TicketBox another = new TicketBox();`，打印 `another.getRemaining()`。它会得到 3。每个盒子有自己的 `remaining`，哪一个对象收到调用，方法体里的 `this` 就指向哪一个。字段与参数重名时，可以通过 `this.字段名` 明确读写对象字段。
 
 ## 用两次调用看懂参数怎么传
 
-把下面两个方法临时加到 `TicketBoxDemo` 中，与 `main` 并列。这里用 `static` 让它们能从 `main` 直接调用。 `void` 表示方法执行完没有值交回给调用方。
+把下面两个方法临时加到 `TicketBoxDemo` 中，与 `Main` 并列。这里用 `static` 让它们能从 `Main` 直接调用。 `void` 表示方法执行完没有值交回给调用方。
 
 ```java
 private static void changeNumber(int number) {
@@ -64,7 +64,7 @@ private static void changeFirst(int[] numbers) {
 }
 ```
 
-在 `main` 的最后加上这几行观察结果，试完可以删掉。
+在 `Main` 的最后加上这几行观察结果，试完可以删掉。
 
 ```java
 int value = 3;
@@ -93,7 +93,7 @@ private static int count(int... values) {
 }
 ```
 
-把它也临时放进示例类里，从 `main` 打印 `count(10, 20)` 和 `count()`。前者收到两个元素的数组并返回 2，后者收到空数组并返回 0。已有的 `int[]` 也可以直接传。可变参数只能有一个，并放在最后。原文说可变参数可以避免 `null`，这个说法适用于省略参数的情况。显式调用 `count((int[]) null)` 仍能编译，执行 `values.length` 时会报 `NullPointerException`。
+把它也临时放进示例类里，从 `Main` 打印 `count(10, 20)` 和 `count()`。前者收到两个元素的数组并返回 2，后者收到空数组并返回 0。已有的 `int[]` 也可以直接传。可变参数只能有一个，并放在最后。原文说可变参数可以避免 `null`，这个说法适用于省略参数的情况。显式调用 `count((int[]) null)` 仍能编译，执行 `values.length` 时会报 `NullPointerException`。
 
 ## 进阶练习 · 批量替换考试成绩
 
@@ -105,7 +105,7 @@ private static int count(int... values) {
 | `int[] getScores()` | 按录入顺序返回当前成绩。修改返回数组或录入时传入的数组，都不能改变对象已经保存的成绩。 |
 | `int getPassingCount()` | 根据当前成绩返回及格次数。 |
 
-在 [ScorePractice.java](ScorePractice.java) 里自己写一个 `main`，使用同一个学生对象验收。
+在 [ScorePractice.java](ScorePractice.java) 里自己写一个 `Main`，使用同一个学生对象验收。
 
 1. 提交数组 `{0, 59, 60, 100}`，返回 `true`，及格两次。
 2. 分别提交 `80, -1`、`80, 101` 和 `(int[]) null`。三次都返回 `false`，原来的四个成绩仍然存在。
