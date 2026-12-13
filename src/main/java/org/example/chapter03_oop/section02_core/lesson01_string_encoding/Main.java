@@ -1,4 +1,4 @@
-package org.example.chapter03_oop.section02_core.temp;
+package org.example.chapter03_oop.section02_core.lesson01_string_encoding;
 public class Main {
     static void main() {
         String s = "hello";
