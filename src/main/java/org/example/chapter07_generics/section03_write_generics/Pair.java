@@ -19,4 +19,8 @@ public class Pair<T> {
     public static <K> Pair<K> create(K first, K last) {
         return new Pair<>(first, last);
     }
+
+    static <T> T getFirst(T[] array) {
+        return array[0];
+    }
 }
