@@ -31,10 +31,12 @@ public class ShoppingCart {
     }
 
     public List<Integer> getTopProducts(int count) {
-        if (count > this.productIds.size()) {
-            return this.productIds.subList(0, this.productIds.size());
+        if (count < 0) {
+            throw new IllegalArgumentException("获取商品的数量不能小于0");
         }
-        return this.productIds.subList(0, count);
+
+        int endIndex = Math.min(count, this.productIds.size());
+        return new ArrayList<>(this.productIds.subList(0, endIndex));
     }
 
     public List<Integer> getProducts() {
