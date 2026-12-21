@@ -112,4 +112,26 @@ public class OrderService {
 
         return new ArrayList<>(userConsumptions).subList(0, Math.min(userConsumptions.size() - 1, rank));
     }
+
+    public List<Order> getShippingOrders() {
+        PriorityQueue<Order> queueOrders = new PriorityQueue<>(Comparator.comparing(
+                (Order order) -> getUserById(order.userId()).vip())
+                .thenComparing(this::calculatePaidAmount)
+                    .reversed()
+        );
+        for (Order order : orders) {
+            if (order.status().equals(OrderStatus.PAID)) {
+                queueOrders.offer(order);
+            }
+        }
+
+        List<Order> result = new ArrayList<>();
+
+        while (!queueOrders.isEmpty()) {
+            Order cur = queueOrders.poll();
+            result.add(cur);
+        }
+
+        return result;
+    }
 }

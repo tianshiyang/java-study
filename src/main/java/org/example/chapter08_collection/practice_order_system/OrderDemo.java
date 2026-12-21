@@ -219,39 +219,39 @@ public class OrderDemo {
         //
         // // ==================== 需求07：消费排行榜 ====================
         //
-        System.out.println("===== 消费排行榜 =====");
-
-        List<UserConsumption> ranking =
-                service.getConsumptionRanking(10);
-
-        for (UserConsumption item : ranking) {
-            System.out.println(item);
-        }
+        // System.out.println("===== 消费排行榜 =====");
+        //
+        // List<UserConsumption> ranking =
+        //         service.getConsumptionRanking(10);
+        //
+        // for (UserConsumption item : ranking) {
+        //     System.out.println(item);
+        // }
 
         // UserConsumption[userId=1002, userName=李四, orderCount=2, totalAmount=410]
         // UserConsumption[userId=1001, userName=张三, orderCount=2, totalAmount=260]
         // UserConsumption[userId=1003, userName=王五, orderCount=1, totalAmount=260]
 
-        System.out.println(service.getConsumptionRanking(2).size()); // 2
-
-        System.out.println(service.getConsumptionRanking(0)); // []
+        // System.out.println(service.getConsumptionRanking(2).size()); // 2
+        //
+        // System.out.println(service.getConsumptionRanking(0)); // []
 
         // service.getConsumptionRanking(-1);
         // 预期抛出 IllegalArgumentException
         //
         // // ==================== 需求08：订单发货优先级 ====================
-        //
-        // System.out.println("===== 待发货订单 =====");
-        //
-        // List<Order> shippingOrders = service.getShippingOrders();
-        //
-        // for (Order order : shippingOrders) {
-        //     System.out.println(order.orderNo());
-        // }
-        //
-        // // A005
-        // // A002
-        // // A001
+
+        System.out.println("===== 待发货订单 =====");
+
+        List<Order> shippingOrders = service.getShippingOrders();
+
+        for (Order order : shippingOrders) {
+            System.out.println(order.orderNo());
+        }
+
+        // A005
+        // A002
+        // A001
         //
         // // ==================== 需求09：商品购买用户 ====================
         //
