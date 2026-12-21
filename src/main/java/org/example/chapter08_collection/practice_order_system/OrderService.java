@@ -54,4 +54,12 @@ public class OrderService {
         int totalAmount = calculateOriginalAmount(order);
         return totalAmount - calculateDiscount(totalAmount);
     }
+
+    public Map<Long, List<Order>> groupOrdersByUser() {
+        Map<Long, List<Order>> result = new LinkedHashMap<>();
+        for (Order order : orders) {
+            result.computeIfAbsent(order.userId(), (key) -> new ArrayList<>()).add(order);
+        }
+        return result;
+    }
 }
