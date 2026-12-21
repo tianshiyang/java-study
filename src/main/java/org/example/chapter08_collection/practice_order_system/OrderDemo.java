@@ -213,31 +213,31 @@ public class OrderDemo {
         //
         // System.out.println("===== 商品销量 =====");
         //
-        System.out.println(service.countProductSales());
+        // System.out.println(service.countProductSales());
         //
         // // {键盘=4, 鼠标=1, 耳机=5, 手机壳=0}
         //
         // // ==================== 需求07：消费排行榜 ====================
         //
-        // System.out.println("===== 消费排行榜 =====");
-        //
-        // List<UserConsumption> ranking =
-        //         service.getConsumptionRanking(10);
-        //
-        // for (UserConsumption item : ranking) {
-        //     System.out.println(item);
-        // }
-        //
-        // // UserConsumption[userId=1002, userName=李四, orderCount=2, totalAmount=410]
-        // // UserConsumption[userId=1001, userName=张三, orderCount=2, totalAmount=260]
-        // // UserConsumption[userId=1003, userName=王五, orderCount=1, totalAmount=260]
-        //
-        // System.out.println(service.getConsumptionRanking(2).size()); // 2
-        //
-        // System.out.println(service.getConsumptionRanking(0)); // []
-        //
-        // // service.getConsumptionRanking(-1);
-        // // 预期抛出 IllegalArgumentException
+        System.out.println("===== 消费排行榜 =====");
+
+        List<UserConsumption> ranking =
+                service.getConsumptionRanking(10);
+
+        for (UserConsumption item : ranking) {
+            System.out.println(item);
+        }
+
+        // UserConsumption[userId=1002, userName=李四, orderCount=2, totalAmount=410]
+        // UserConsumption[userId=1001, userName=张三, orderCount=2, totalAmount=260]
+        // UserConsumption[userId=1003, userName=王五, orderCount=1, totalAmount=260]
+
+        System.out.println(service.getConsumptionRanking(2).size()); // 2
+
+        System.out.println(service.getConsumptionRanking(0)); // []
+
+        // service.getConsumptionRanking(-1);
+        // 预期抛出 IllegalArgumentException
         //
         // // ==================== 需求08：订单发货优先级 ====================
         //

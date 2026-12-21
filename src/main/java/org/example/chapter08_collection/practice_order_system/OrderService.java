@@ -86,4 +86,30 @@ public class OrderService {
         }
         return result;
     }
+
+    public List<UserConsumption> getConsumptionRanking(int rank) {
+        if (rank < 0) {
+            throw new IllegalArgumentException("参数错误");
+        }
+        Map<Long, List<Order>> userGroup = groupOrdersByUser();
+        TreeSet<UserConsumption> userConsumptions = new TreeSet<>(
+                Comparator.comparingInt(UserConsumption::totalAmount)
+                        .thenComparing(UserConsumption::orderCount)
+                            .reversed()
+                        .thenComparing(UserConsumption::userId));
+        for (Map.Entry<Long, List<Order>> item : userGroup.entrySet()) {
+            int totalAmount = 0;
+
+            for (Order order : item.getValue()) {
+                if (List.of(OrderStatus.COMPLETED, OrderStatus.PAID, OrderStatus.SHIPPED).contains(order.status())) {
+                    totalAmount += calculatePaidAmount(order);
+                }
+            }
+            UserConsumption userConsumption = new UserConsumption(item.getKey(), getUserById(item.getKey()).name(), item.getValue().size(), totalAmount);
+            userConsumptions.add(userConsumption);
+
+        }
+
+        return new ArrayList<>(userConsumptions).subList(0, Math.min(userConsumptions.size() - 1, rank));
+    }
 }
