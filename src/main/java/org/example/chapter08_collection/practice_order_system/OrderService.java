@@ -5,7 +5,7 @@ import java.util.*;
 public class OrderService {
     private final Map<Long, User> users = new HashMap<>();
     private final Map<Long, Product> products = new HashMap<>();
-    private final LinkedHashMap<String, Order> orders = new LinkedHashMap<>();
+    private final LinkedHashSet<Order> orders = new LinkedHashSet<>();
     private final Map<Integer, Integer> discountRules;
 
     public OrderService(List<User> users, List<Product> products, List<Order> orders, Map<Integer, Integer> discountRules) {
@@ -15,11 +15,7 @@ public class OrderService {
         for (Product product : products) {
             this.products.put(product.id(), product);
         }
-        for (Order order : orders) {
-            if (this.orders.get(order.orderNo()) == null) {
-                this.orders.putLast(order.orderNo(), order);
-            }
-        }
+        this.orders.addAll(orders);
 
         this.discountRules = discountRules;
     }
@@ -33,6 +29,6 @@ public class OrderService {
     }
 
     public LinkedHashSet<Order> getOrders() {
-        return new LinkedHashSet<>(this.orders.values());
+        return this.orders;
     }
 }

@@ -9,4 +9,16 @@ public record Order(
         OrderStatus status,     // 订单状态
         List<OrderItem> items   // 订单明细
 ) {
+    @Override
+    public boolean equals(Object obj) {
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        return ((Order) obj).orderNo.equals(orderNo());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(orderNo);
+    }
 }

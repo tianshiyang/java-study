@@ -134,22 +134,23 @@ public class OrderDemo {
 
         // ==================== 需求01：基础查询与去重 ====================
 
-        // System.out.println("===== 基础查询 =====");
-        //
-        // System.out.println(service.getUserById(1001L));
-        // // User[id=1001, name=张三, vip=false]
-        //
-        // System.out.println(service.getProductById(101L));
-        // // Product[id=101, name=键盘, price=120]
-        //
-        // System.out.println(service.getUserById(9999L)); // null
-        //
-        // System.out.println(service.getProductById(999L)); // null
-        //
-        // System.out.println(service.getOrders().size()); // 7
-        //
-        // System.out.println(service.getOrders().getFirst().items());
-        // // [OrderItem[productId=103, quantity=3]]
+        System.out.println("===== 基础查询 =====");
+
+        System.out.println(service.getUserById(1001L));
+        // User[id=1001, name=张三, vip=false]
+
+        System.out.println(service.getProductById(101L));
+        // Product[id=101, name=键盘, price=120]
+
+        System.out.println(service.getUserById(9999L)); // null
+
+        System.out.println(service.getProductById(999L)); // null
+
+        System.out.println(service.getOrders().size()); // 7
+        System.out.println(service.getOrders()); // 7
+
+        System.out.println(service.getOrders().getFirst().items());
+        // [OrderItem[productId=103, quantity=3]]
 
         // ==================== 需求02：订单原始金额 ====================
 
