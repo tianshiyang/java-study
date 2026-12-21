@@ -241,13 +241,13 @@ public class OrderDemo {
         //
         // // ==================== 需求08：订单发货优先级 ====================
 
-        System.out.println("===== 待发货订单 =====");
-
-        List<Order> shippingOrders = service.getShippingOrders();
-
-        for (Order order : shippingOrders) {
-            System.out.println(order.orderNo());
-        }
+        // System.out.println("===== 待发货订单 =====");
+        //
+        // List<Order> shippingOrders = service.getShippingOrders();
+        //
+        // for (Order order : shippingOrders) {
+        //     System.out.println(order.orderNo());
+        // }
 
         // A005
         // A002
@@ -255,21 +255,21 @@ public class OrderDemo {
         //
         // // ==================== 需求09：商品购买用户 ====================
         //
-        // System.out.println("===== 耳机购买用户 =====");
-        //
-        // List<User> buyers = service.getProductBuyers(103L);
-        //
-        // for (User user : buyers) {
-        //     System.out.println(user.name());
-        // }
-        //
-        // // 王五
-        // // 李四
-        // // 张三
-        //
-        // System.out.println(service.getProductBuyers(104L)); // []
-        //
-        // System.out.println(service.getProductBuyers(999L)); // []
+        System.out.println("===== 耳机购买用户 =====");
+
+        List<User> buyers = service.getProductBuyers(103L);
+
+        for (User user : buyers) {
+            System.out.println(user.name());
+        }
+
+        // 王五
+        // 李四
+        // 张三
+
+        System.out.println(service.getProductBuyers(104L)); // []
+
+        System.out.println(service.getProductBuyers(999L)); // []
         //
         // // ==================== 集合安全性验证 ====================
         //

@@ -134,4 +134,17 @@ public class OrderService {
 
         return result;
     }
+
+    public List<User> getProductBuyers(Long productId) {
+        Map<Long, List<User>> map = new HashMap<>();
+        for (Order order : orders) {
+            if (List.of(OrderStatus.COMPLETED, OrderStatus.PAID, OrderStatus.SHIPPED).contains(order.status())) {
+                for (OrderItem orderItem : order.items()) {
+                    map.computeIfAbsent(orderItem.productId(), (key) -> new ArrayList<User>()).add(getUserById(order.userId()));
+                }
+            }
+
+        }
+        return map.getOrDefault(productId, List.of());
+    }
 }
