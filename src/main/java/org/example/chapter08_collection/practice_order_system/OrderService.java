@@ -31,4 +31,14 @@ public class OrderService {
     public LinkedHashSet<Order> getOrders() {
         return this.orders;
     }
+
+    public int calculateOriginalAmount(Order order) {
+        List<OrderItem> orderItems = order.items();
+        int amount = 0;
+        for (OrderItem item : orderItems) {
+            Product product = getProductById(item.productId());
+            amount += product.price() * item.quantity();
+        }
+        return amount;
+    }
 }
