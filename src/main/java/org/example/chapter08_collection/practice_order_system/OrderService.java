@@ -62,4 +62,12 @@ public class OrderService {
         }
         return result;
     }
+
+    public Map<OrderStatus, Integer> countOrdersByStatus() {
+        Map<OrderStatus, Integer> result = new LinkedHashMap<>();
+        for (Order order : orders) {
+            result.merge(order.status(), 1, Integer::sum);
+        }
+        return result;
+    }
 }

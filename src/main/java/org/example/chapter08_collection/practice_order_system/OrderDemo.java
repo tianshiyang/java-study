@@ -189,25 +189,25 @@ public class OrderDemo {
         //
         // ==================== 需求04：订单分组 ====================
 
-        System.out.println("===== 用户订单分组 =====");
-
-        Map<Long, List<Order>> groups = service.groupOrdersByUser();
-
-        System.out.println(groups.get(1001L).size()); // 2
-        System.out.println(groups.get(1002L).size()); // 2
-        System.out.println(groups.get(1003L).size()); // 2
-        System.out.println(groups.get(1004L).size()); // 1
-
-        System.out.println(groups.get(1001L).getFirst().orderNo());
+        // System.out.println("===== 用户订单分组 =====");
+        //
+        // Map<Long, List<Order>> groups = service.groupOrdersByUser();
+        //
+        // System.out.println(groups.get(1001L).size()); // 2
+        // System.out.println(groups.get(1002L).size()); // 2
+        // System.out.println(groups.get(1003L).size()); // 2
+        // System.out.println(groups.get(1004L).size()); // 1
+        //
+        // System.out.println(groups.get(1001L).getFirst().orderNo());
         // A003
 
         // // ==================== 需求05：订单状态统计 ====================
         //
-        // System.out.println("===== 订单状态统计 =====");
-        //
-        // System.out.println(service.countOrdersByStatus());
-        //
-        // // {PENDING=1, PAID=3, SHIPPED=1, COMPLETED=1, CANCELLED=1}
+        System.out.println("===== 订单状态统计 =====");
+
+        System.out.println(service.countOrdersByStatus());
+
+        // {PENDING=1, PAID=3, SHIPPED=1, COMPLETED=1, CANCELLED=1}
         //
         // // ==================== 需求06：商品销量 ====================
         //
