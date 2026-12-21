@@ -6,7 +6,7 @@ public class OrderService {
     private final Map<Long, User> users = new HashMap<>();
     private final Map<Long, Product> products = new HashMap<>();
     private final LinkedHashSet<Order> orders = new LinkedHashSet<>();
-    private final Map<Integer, Integer> discountRules;
+    private final NavigableMap<Integer, Integer> discountRules;
 
     public OrderService(List<User> users, List<Product> products, List<Order> orders, Map<Integer, Integer> discountRules) {
         for (User user : users) {
@@ -17,7 +17,8 @@ public class OrderService {
         }
         this.orders.addAll(orders);
 
-        this.discountRules = discountRules;
+        this.discountRules = new TreeMap<>(discountRules);
+
     }
 
     public User getUserById(Long userId) {
@@ -40,5 +41,17 @@ public class OrderService {
             amount += product.price() * item.quantity();
         }
         return amount;
+    }
+
+    public int calculateDiscount(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("参数错误");
+        }
+        return discountRules.floorEntry(amount).getValue();
+    }
+
+    public int calculatePaidAmount(Order order) {
+        int totalAmount = calculateOriginalAmount(order);
+        return totalAmount - calculateDiscount(totalAmount);
     }
 }

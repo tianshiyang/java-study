@@ -154,15 +154,15 @@ public class OrderDemo {
 
         // ==================== 需求02：订单原始金额 ====================
 
-        System.out.println("===== 原始金额 =====");
-
-        System.out.println(
-                service.calculateOriginalAmount(orders.get(0))
-        ); // 300
-
-        System.out.println(
-                service.calculateOriginalAmount(orders.get(2))
-        ); // 180
+        // System.out.println("===== 原始金额 =====");
+        //
+        // System.out.println(
+        //         service.calculateOriginalAmount(orders.get(0))
+        // ); // 300
+        //
+        // System.out.println(
+        //         service.calculateOriginalAmount(orders.get(2))
+        // ); // 180
 
         // // ==================== 需求03：满减优惠 ====================
         //
@@ -179,13 +179,13 @@ public class OrderDemo {
         // System.out.println(
         //         service.calculatePaidAmount(orders.get(0))
         // ); // 260
-        //
+        // //
         // System.out.println(
         //         service.calculatePaidAmount(orders.get(4))
         // ); // 320
-        //
-        // // service.calculateDiscount(-1);
-        // // 预期抛出 IllegalArgumentException
+
+        // service.calculateDiscount(-1);
+        // 预期抛出 IllegalArgumentException
         //
         // // ==================== 需求04：订单分组 ====================
         //
