@@ -203,9 +203,9 @@ public class OrderDemo {
 
         // // ==================== 需求05：订单状态统计 ====================
         //
-        System.out.println("===== 订单状态统计 =====");
-
-        System.out.println(service.countOrdersByStatus());
+        // System.out.println("===== 订单状态统计 =====");
+        //
+        // System.out.println(service.countOrdersByStatus());
 
         // {PENDING=1, PAID=3, SHIPPED=1, COMPLETED=1, CANCELLED=1}
         //
@@ -213,7 +213,7 @@ public class OrderDemo {
         //
         // System.out.println("===== 商品销量 =====");
         //
-        // System.out.println(service.countProductSales());
+        System.out.println(service.countProductSales());
         //
         // // {键盘=4, 鼠标=1, 耳机=5, 手机壳=0}
         //

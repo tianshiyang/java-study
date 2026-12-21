@@ -70,4 +70,20 @@ public class OrderService {
         }
         return result;
     }
+
+    public Map<String, Integer> countProductSales() {
+        Map<String, Integer> result = new LinkedHashMap<>();
+        for (Product product : products.values()) {
+            result.put(product.name(), 0);
+        }
+        for (Order order : orders) {
+            if (List.of(OrderStatus.COMPLETED, OrderStatus.PAID, OrderStatus.SHIPPED).contains(order.status())) {
+                for (OrderItem item : order.items()) {
+                    Product product = getProductById(item.productId());
+                    result.put(product.name(), item.quantity() + result.get(product.name()));
+                }
+            }
+        }
+        return result;
+    }
 }
