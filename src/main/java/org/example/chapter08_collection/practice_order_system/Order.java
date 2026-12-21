@@ -11,10 +11,7 @@ public record Order(
 ) {
     @Override
     public boolean equals(Object obj) {
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        return ((Order) obj).orderNo.equals(orderNo());
+        return obj instanceof Order other && Objects.equals(orderNo, other.orderNo);
     }
 
     @Override

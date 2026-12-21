@@ -4,7 +4,7 @@ import java.util.*;
 
 public class OrderService {
     private final Map<Long, User> users = new HashMap<>();
-    private final Map<Long, Product> products = new HashMap<>();
+    private final Map<Long, Product> products = new LinkedHashMap<>();
     private final LinkedHashSet<Order> orders = new LinkedHashSet<>();
     private final NavigableMap<Integer, Integer> discountRules;
 
@@ -29,8 +29,8 @@ public class OrderService {
         return this.products.get(productId);
     }
 
-    public LinkedHashSet<Order> getOrders() {
-        return this.orders;
+    public List<Order> getOrders() {
+        return new ArrayList<>(this.orders);
     }
 
     public int calculateOriginalAmount(Order order) {
@@ -47,7 +47,9 @@ public class OrderService {
         if (amount < 0) {
             throw new IllegalArgumentException("参数错误");
         }
-        return discountRules.floorEntry(amount).getValue();
+        Map.Entry<Integer, Integer> rule =
+                discountRules.floorEntry(amount);
+        return rule == null ? 0 : rule.getValue();
     }
 
     public int calculatePaidAmount(Order order) {
@@ -64,7 +66,11 @@ public class OrderService {
     }
 
     public Map<OrderStatus, Integer> countOrdersByStatus() {
-        Map<OrderStatus, Integer> result = new LinkedHashMap<>();
+        Map<OrderStatus, Integer> result = new EnumMap<>(OrderStatus.class);
+        for (OrderStatus status : OrderStatus.values()) {
+            result.put(status, 0);
+        }
+
         for (Order order : orders) {
             result.merge(order.status(), 1, Integer::sum);
         }
@@ -80,7 +86,7 @@ public class OrderService {
             if (List.of(OrderStatus.COMPLETED, OrderStatus.PAID, OrderStatus.SHIPPED).contains(order.status())) {
                 for (OrderItem item : order.items()) {
                     Product product = getProductById(item.productId());
-                    result.put(product.name(), item.quantity() + result.get(product.name()));
+                    result.merge(product.name(), item.quantity(), Integer::sum);
                 }
             }
         }
@@ -118,6 +124,7 @@ public class OrderService {
                 (Order order) -> getUserById(order.userId()).vip())
                 .thenComparing(this::calculatePaidAmount)
                     .reversed()
+                .thenComparing(Order::orderNo)
         );
         for (Order order : orders) {
             if (order.status().equals(OrderStatus.PAID)) {
