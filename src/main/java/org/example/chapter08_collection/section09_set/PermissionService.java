@@ -1,61 +1,73 @@
 package org.example.chapter08_collection.section09_set;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class PermissionService {
-    private final HashMap<String, Role> roleMap = new HashMap<>();
+    private final Map<String, Role> rolesByCode = new LinkedHashMap<>();
 
     public PermissionService(List<Role> roles) {
         for (Role role : roles) {
-            roleMap.putIfAbsent(role.code(), role);
+            rolesByCode.putIfAbsent(role.code(), role);
         }
     }
 
-    public List<String> getPermissions(List<String> codes) {
-        Set<String> results = new HashSet<>();
-        for (String code : codes) {
-            Role cur = roleMap.get(code);
-            if (cur != null) {
-                results.addAll(cur.permissions());
-            }
-        }
-        return new ArrayList<String>(results);
+    // 返回可独立修改的权限列表
+    public List<String> getPermissions(List<String> roleCodes) {
+        return new ArrayList<>(collectPermissions(roleCodes));
     }
 
-    public boolean hasPermission(List<String> roleCodes, String permission) {
-        Set<String> permissions = new HashSet<String>();
+    // 按传入的角色顺序合并权限，保留每项权限第一次出现的位置
+    private Set<String> collectPermissions(List<String> roleCodes) {
+        Set<String> permissions = new LinkedHashSet<>();
         for (String roleCode : roleCodes) {
-            Role cur = roleMap.get(roleCode);
-            if (cur == null) {
-                continue;
+            Role role = rolesByCode.get(roleCode);
+            if (role != null) {
+                permissions.addAll(role.permissions());
             }
-            permissions.addAll(cur.permissions());
         }
-        return permissions.contains(permission);
+        return permissions;
     }
 
+    // 判断任一角色是否拥有指定权限
+    public boolean hasPermission(List<String> roleCodes, String permission) {
+        for (String roleCode : roleCodes) {
+            Role role = rolesByCode.get(roleCode);
+            if (role != null && role.permissions().contains(permission)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 按权限分组，组内角色保持初始化顺序
     public Map<String, List<String>> groupRolesByPermission() {
-        HashMap<String, List<String>> results = new HashMap<>();
-        for (HashMap.Entry<String, Role> entrySet : roleMap.entrySet()) {
-            for (String permission : entrySet.getValue().permissions()) {
-                results.computeIfAbsent(permission, key -> new ArrayList<String>()).add(entrySet.getKey());
+        Map<String, List<String>> rolesByPermission = new LinkedHashMap<>();
+        for (Role role : rolesByCode.values()) {
+            Set<String> uniquePermissions = new LinkedHashSet<>(role.permissions());
+            for (String permission : uniquePermissions) {
+                rolesByPermission.computeIfAbsent(permission, key -> new ArrayList<>())
+                        .add(role.code());
             }
         }
-        return results;
+        return rolesByPermission;
     }
 
-    public PermissionDiff calculateDiff(List<String> oldValue, List<String> newValue) {
-        Set<String> old1 = new HashSet<>(getPermissions(oldValue));
-        Set<String> old2 = new HashSet<>(getPermissions(oldValue));
-        Set<String> old3 = new HashSet<>(getPermissions(oldValue));
-        Set<String> new1 = new HashSet<>(getPermissions(newValue));
-        Set<String> new2 = new HashSet<>(getPermissions(newValue));
-        Set<String> new3 = new HashSet<>(getPermissions(newValue));
-        new1.removeAll(old1);
-        old2.removeAll(new2);
-        old3.retainAll(new3);
+    // 计算角色变更前后的权限差异
+    public PermissionDiff calculateDiff(List<String> oldRoleCodes, List<String> newRoleCodes) {
+        Set<String> oldPermissions = collectPermissions(oldRoleCodes);
+        Set<String> newPermissions = collectPermissions(newRoleCodes);
 
-        return new PermissionDiff(new1,old2,old3);
+        Set<String> unchanged = new LinkedHashSet<>(oldPermissions);
+        unchanged.retainAll(newPermissions);
+
+        // 两份权限集合都是本次新建的，移除交集后分别剩下删除项和新增项
+        oldPermissions.removeAll(unchanged);
+        newPermissions.removeAll(unchanged);
+        return new PermissionDiff(newPermissions, oldPermissions, unchanged);
     }
-
 }
