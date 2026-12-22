@@ -3,6 +3,10 @@ package org.example.chapter08_collection.practice_order_system;
 import java.util.*;
 
 public class OrderService {
+    private static final Set<OrderStatus> VALID_STATUSES = EnumSet.of(
+            OrderStatus.PAID, OrderStatus.SHIPPED, OrderStatus.COMPLETED
+    );
+
     private final Map<Long, User> users = new HashMap<>();
     private final Map<Long, Product> products = new LinkedHashMap<>();
     private final LinkedHashSet<Order> orders = new LinkedHashSet<>();
@@ -77,46 +81,71 @@ public class OrderService {
         return result;
     }
 
+    // 判断订单是否参与销量、消费和购买用户统计
+    private boolean isValidOrder(Order order) {
+        return VALID_STATUSES.contains(order.status());
+    }
+
+    // 按商品录入顺序统计有效订单的销量
     public Map<String, Integer> countProductSales() {
         Map<String, Integer> result = new LinkedHashMap<>();
         for (Product product : products.values()) {
             result.put(product.name(), 0);
         }
         for (Order order : orders) {
-            if (List.of(OrderStatus.COMPLETED, OrderStatus.PAID, OrderStatus.SHIPPED).contains(order.status())) {
-                for (OrderItem item : order.items()) {
-                    Product product = getProductById(item.productId());
-                    result.merge(product.name(), item.quantity(), Integer::sum);
-                }
+            if (!isValidOrder(order)) {
+                continue;
+            }
+            for (OrderItem item : order.items()) {
+                Product product = getProductById(item.productId());
+                result.merge(product.name(), item.quantity(), Integer::sum);
             }
         }
         return result;
     }
 
+    // 按实付总额降序、有效订单数降序、用户 ID 升序取前 rank 名
     public List<UserConsumption> getConsumptionRanking(int rank) {
         if (rank < 0) {
-            throw new IllegalArgumentException("参数错误");
+            throw new IllegalArgumentException("排行榜人数不能小于 0");
         }
+        if (rank == 0) {
+            return new ArrayList<>();
+        }
+
         Map<Long, List<Order>> userGroup = groupOrdersByUser();
         TreeSet<UserConsumption> userConsumptions = new TreeSet<>(
                 Comparator.comparingInt(UserConsumption::totalAmount)
-                        .thenComparing(UserConsumption::orderCount)
-                            .reversed()
+                        .thenComparingInt(UserConsumption::orderCount)
+                        .reversed()
                         .thenComparing(UserConsumption::userId));
-        for (Map.Entry<Long, List<Order>> item : userGroup.entrySet()) {
+        for (Map.Entry<Long, List<Order>> entry : userGroup.entrySet()) {
             int totalAmount = 0;
+            int orderCount = 0;
 
-            for (Order order : item.getValue()) {
-                if (List.of(OrderStatus.COMPLETED, OrderStatus.PAID, OrderStatus.SHIPPED).contains(order.status())) {
+            for (Order order : entry.getValue()) {
+                if (isValidOrder(order)) {
                     totalAmount += calculatePaidAmount(order);
+                    orderCount++;
                 }
             }
-            UserConsumption userConsumption = new UserConsumption(item.getKey(), getUserById(item.getKey()).name(), item.getValue().size(), totalAmount);
-            userConsumptions.add(userConsumption);
+            if (orderCount == 0) {
+                continue;
+            }
 
+            User user = getUserById(entry.getKey());
+            userConsumptions.add(new UserConsumption(user.id(), user.name(), orderCount, totalAmount));
         }
 
-        return new ArrayList<>(userConsumptions).subList(0, Math.min(userConsumptions.size() - 1, rank));
+        // TreeSet 已按排名排序，取满指定人数就停止遍历
+        List<UserConsumption> result = new ArrayList<>();
+        for (UserConsumption consumption : userConsumptions) {
+            result.add(consumption);
+            if (result.size() == rank) {
+                break;
+            }
+        }
+        return result;
     }
 
     public List<Order> getShippingOrders() {
@@ -142,16 +171,20 @@ public class OrderService {
         return result;
     }
 
+    // 按首次有效购买的顺序返回指定商品的用户
     public List<User> getProductBuyers(Long productId) {
-        Map<Long, List<User>> map = new HashMap<>();
+        Map<Long, User> buyers = new LinkedHashMap<>();
         for (Order order : orders) {
-            if (List.of(OrderStatus.COMPLETED, OrderStatus.PAID, OrderStatus.SHIPPED).contains(order.status())) {
-                for (OrderItem orderItem : order.items()) {
-                    map.computeIfAbsent(orderItem.productId(), (key) -> new ArrayList<User>()).add(getUserById(order.userId()));
+            if (!isValidOrder(order)) {
+                continue;
+            }
+            for (OrderItem item : order.items()) {
+                if (productId.equals(item.productId())) {
+                    buyers.putIfAbsent(order.userId(), getUserById(order.userId()));
+                    break; // 当前订单的其他明细属于同一位用户
                 }
             }
-
         }
-        return map.getOrDefault(productId, List.of());
+        return new ArrayList<>(buyers.values());
     }
 }
