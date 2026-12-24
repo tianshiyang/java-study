@@ -94,7 +94,7 @@ public class OrderCollectPracticeDemo {
         // {1001=270, 1002=280, 1003=300}
 
         // ==================== 需求11：收集每个用户的订单编号 ====================
-        Map<Long, List<String>> orderNosByUser = orders.stream().collect(Collectors.groupingBy(OrderRow::userId, Collectors.mapping(OrderRow::orderNo, Collectors.toList())));
+        Map<Long, List<String>> orderNosByUser = orders.stream().collect(Collectors.groupingBy(OrderRow::userId, LinkedHashMap::new, Collectors.mapping(OrderRow::orderNo, Collectors.toList())));
         System.out.println(orderNosByUser);
         // {1001=[A001, A003, A006], 1002=[A002, A005], 1003=[A004]}
 
@@ -117,10 +117,9 @@ public class OrderCollectPracticeDemo {
         Map<Long, Integer> result = orders
                 .stream()
                 .filter(orderRow -> orderRow.paidAmount() >= 100)
-                .sorted(Comparator.comparing(OrderRow::userId).reversed())
                 .collect(
                         Collectors
-                                .groupingBy(OrderRow::userId, Collectors.summingInt(OrderRow::paidAmount))
+                                .groupingBy(OrderRow::userId, TreeMap::new, Collectors.summingInt(OrderRow::paidAmount))
                 );
         System.out.println(result);
         // {1001=220, 1002=200, 1003=300}
