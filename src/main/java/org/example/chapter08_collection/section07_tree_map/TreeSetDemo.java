@@ -20,7 +20,11 @@ public class TreeSetDemo {
 
         System.out.println(numbers.subSet(20, 50));
 
-        Set<ExamStudent> students = new TreeSet<>(Comparator.comparingInt(ExamStudent::score).reversed().thenComparing(ExamStudent::id));
+        Set<ExamStudent> students = new TreeSet<>(
+            Comparator.comparingInt(ExamStudent::score)
+                .reversed()
+                .thenComparing(ExamStudent::id)
+        );
         System.out.println(students.add(new ExamStudent(1L, "张三", 90))); // true
 
         System.out.println(students.add(new ExamStudent(2L, "李四", 80))); // true

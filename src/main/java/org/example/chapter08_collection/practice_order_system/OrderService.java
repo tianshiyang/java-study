@@ -4,7 +4,7 @@ import java.util.*;
 
 public class OrderService {
     private static final Set<OrderStatus> VALID_STATUSES = EnumSet.of(
-            OrderStatus.PAID, OrderStatus.SHIPPED, OrderStatus.COMPLETED
+        OrderStatus.PAID, OrderStatus.SHIPPED, OrderStatus.COMPLETED
     );
 
     private final Map<Long, User> users = new HashMap<>();
@@ -12,7 +12,12 @@ public class OrderService {
     private final LinkedHashSet<Order> orders = new LinkedHashSet<>();
     private final NavigableMap<Integer, Integer> discountRules;
 
-    public OrderService(List<User> users, List<Product> products, List<Order> orders, Map<Integer, Integer> discountRules) {
+    public OrderService(
+        List<User> users,
+        List<Product> products,
+        List<Order> orders,
+        Map<Integer, Integer> discountRules
+    ) {
         for (User user : users) {
             this.users.put(user.id(), user);
         }
@@ -52,7 +57,7 @@ public class OrderService {
             throw new IllegalArgumentException("参数错误");
         }
         Map.Entry<Integer, Integer> rule =
-                discountRules.floorEntry(amount);
+            discountRules.floorEntry(amount);
         return rule == null ? 0 : rule.getValue();
     }
 
@@ -115,10 +120,10 @@ public class OrderService {
 
         Map<Long, List<Order>> userGroup = groupOrdersByUser();
         TreeSet<UserConsumption> userConsumptions = new TreeSet<>(
-                Comparator.comparingInt(UserConsumption::totalAmount)
-                        .thenComparingInt(UserConsumption::orderCount)
-                        .reversed()
-                        .thenComparing(UserConsumption::userId));
+            Comparator.comparingInt(UserConsumption::totalAmount)
+                .thenComparingInt(UserConsumption::orderCount)
+                .reversed()
+                .thenComparing(UserConsumption::userId));
         for (Map.Entry<Long, List<Order>> entry : userGroup.entrySet()) {
             int totalAmount = 0;
             int orderCount = 0;
@@ -149,10 +154,10 @@ public class OrderService {
     }
 
     public List<Order> getShippingOrders() {
-        PriorityQueue<Order> queueOrders = new PriorityQueue<>(Comparator.comparing(
-                (Order order) -> getUserById(order.userId()).vip())
+        PriorityQueue<Order> queueOrders = new PriorityQueue<>(
+            Comparator.comparing((Order order) -> getUserById(order.userId()).vip())
                 .thenComparing(this::calculatePaidAmount)
-                    .reversed()
+                .reversed()
                 .thenComparing(Order::orderNo)
         );
         for (Order order : orders) {

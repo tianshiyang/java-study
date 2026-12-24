@@ -4,7 +4,8 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 public class Router {
-    public static void dispatch(Object controller, String path) throws InvocationTargetException, IllegalAccessException {
+    public static void dispatch(Object controller, String path)
+        throws InvocationTargetException, IllegalAccessException {
         // 获取当前控制器所属的类
         Class<?> clazz = controller.getClass();
         // 获取当前类声明的所有方法
