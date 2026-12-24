@@ -32,7 +32,7 @@ public class OrderCollectPracticeDemo {
         System.out.println(orders.size()); // 6
 
         // ==================== 需求02：提取下单用户 ====================
-        Set<Long> userIds = orders.stream().map(OrderRow::userId).collect(Collectors.toSet());
+        Set<Long> userIds = orders.stream().map(OrderRow::userId).collect(Collectors.toCollection(LinkedHashSet::new));
         System.out.println(userIds);
         // [1001, 1002, 1003]
 
@@ -42,7 +42,15 @@ public class OrderCollectPracticeDemo {
         // A001,A002,A003,A004,A005,A006
 
         // ==================== 需求04：根据订单号查询金额 ====================
-        Map<String, Integer> amountByOrderNo = orders.stream().collect(Collectors.toMap(OrderRow::orderNo, OrderRow::paidAmount, (oldValue, newValue) -> oldValue, LinkedHashMap::new));
+        Map<String, Integer> amountByOrderNo = orders
+                .stream()
+                .collect(
+                        Collectors
+                                .toMap(
+                                        OrderRow::orderNo,
+                                        OrderRow::paidAmount
+                                )
+                );
         System.out.println(amountByOrderNo);
         // {A001=120, A002=80, A003=50, A004=300, A005=200, A006=100}，键顺序不限
 
@@ -52,7 +60,15 @@ public class OrderCollectPracticeDemo {
         // 查看每个订单对象的 orderNo：1001 → A001，1002 → A002，1003 → A004
 
         // ==================== 需求06：查询每个用户金额最高的订单 ====================
-        Map<Long, OrderRow> maxOrderByUser = orders.stream().collect(Collectors.toMap(OrderRow::userId, orderRow -> orderRow, (oldValue, newValue) -> oldValue.paidAmount() > newValue.paidAmount() ? oldValue : newValue, LinkedHashMap::new));
+        Map<Long, OrderRow> maxOrderByUser = orders.stream()
+                .collect(Collectors
+                        .toMap(
+                                OrderRow::userId,
+                                Function.identity(),
+                                (oldValue, newValue) -> oldValue.paidAmount() >= newValue.paidAmount() ? oldValue : newValue,
+                                LinkedHashMap::new
+                        )
+                );
         System.out.println(maxOrderByUser.keySet()); // [1001, 1002, 1003]
         System.out.println(maxOrderByUser);
         // 查看每个订单对象的 orderNo：1001 → A001，1002 → A005，1003 → A004
