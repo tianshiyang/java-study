@@ -2,7 +2,7 @@ package org.example.chapter10_datetime.lesson01_payment_window;
 
 import java.time.Instant;
 
-public class InstanceDemo {
+public class InstantDemo {
     static void main() {
         // 1. 获取当前时间
         Instant now = Instant.now();
