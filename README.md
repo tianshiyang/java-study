@@ -1,17 +1,14 @@
 # Java 学习练习
 
-项目沿用 Maven 和 JDK 25。教程目录位于 `src/main/java/org/example/` 下，沿用廖雪峰 Java 教程的层级，每层目录名都带两位编号。比如 `chapter03_oop/section01_basic/lesson01_method` 对应 3.1.1「方法」。每个小节的 README 保留教程编号、中文标题和原文链接，练习代码和说明放在同一目录。
+项目沿用 Maven 和 JDK 25。教程目录位于 `src/main/java/org/example/` 下，沿用廖雪峰 Java 教程的层级，每层目录名都带两位编号。比如 `chapter03_oop/section01_basic/lesson01_method` 对应 3.1.1「方法」。第 10 章按业务练习顺序组织，题目和代码放在一起。
 
 ## 当前进度
 
-- [3 面向对象编程](src/main/java/org/example/chapter03_oop/README.md)
-- [3.1 面向对象基础 · 14 个小节](src/main/java/org/example/chapter03_oop/section01_basic/README.md)
-- [3.1.1 方法](src/main/java/org/example/chapter03_oop/section01_basic/lesson01_method/README.md)
-- [3.1.2 构造方法 · 当前练习](src/main/java/org/example/chapter03_oop/section01_basic/lesson02_constructor/README.md)
+[第 10 章 · 日期与时间](src/main/java/org/example/chapter10_datetime/README.md) 的教程已读完。接下来从[支付倒计时](src/main/java/org/example/chapter10_datetime/lesson01_payment_window/README.md)开始，使用 `java.time` 完成六道练习。
 
 ## 练习节奏
 
-每节在聊天里对照可运行的代码讲解，你在对应的 Java 文件里手写并运行。小节末尾做一道进阶题，提交后一起评审。3.1 学完做一道综合题，第 3 章学完安排一道综合项目题或数道综合题。
+每次先讲一个场景，再亲手实现、运行并核对结果。写完后一起评审，最后独立完成门店订单日报。
 
 ## 教程目录
 

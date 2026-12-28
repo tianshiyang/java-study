@@ -1,13 +1,36 @@
 # 10 日期与时间
 
-[教程原文](https://liaoxuefeng.com/books/java/datetime/index.html)
+**先做 [第 1 练 · 支付倒计时](lesson01_payment_window/README.md)**。从订单创建的那一刻开始，你只需要考虑经过了多久，暂时不用处理字符串、时区和数据库。时间类型拿不准时，可以看下方的选型自测。
 
-## 小节
+## 按业务频率安排练习
 
-- [10.1 基本概念](section01_concept/README.md)
-- [10.2 Date和Calendar](section02_date_calendar/README.md)
-- [10.3 LocalDateTime](section03_local_datetime/README.md)
-- [10.4 ZonedDateTime](section04_zoned_datetime/README.md)
-- [10.5 DateTimeFormatter](section05_datetime_formatter/README.md)
-- [10.6 Instant](section06_instant/README.md)
-- [10.7 最佳实践](section07_best_practice/README.md)
+星级按常见订单、会员和管理后台中的使用频率估计，仅用于分配练习时间。★★★★★ 表示高频，要能独立写出；★★★★☆ 表示常用，要会结合场景使用；★★★☆☆ 表示按需使用，要能认出适用场景。跨国业务中时区处理会更频繁。
+
+| 顺序 | 业务问题 | 练习重点 | 业务频率 | 过关标志 |
+| --- | --- | --- | --- | --- |
+| 1 | [订单还能支付多久？](lesson01_payment_window/README.md) | 截止时间、超时判断与倒计时 | ★★★★★ | 区分截止前 1 毫秒、恰好截止和已过期 |
+| 2 | [这个月的账单查哪几天？](lesson02_billing_month/README.md) | 日期计算、月初与月末 | ★★★★★ | 闰年二月与跨年十二月都正确 |
+| 3 | [如何处理用户输入的日期？](lesson03_date_input/README.md) | 严格解析、格式化、异常 | ★★★★★ | 拒绝不存在的日期，能解释格式符的含义 |
+| 4 | [同一笔订单属于哪天？](lesson04_store_day/README.md) | 日期范围查询、跨时区换算 | 范围查询 ★★★★★，跨时区 ★★★☆☆ | 换时区后时刻不变，夏令时当天没有漏单 |
+| 5 | [如何复现线上刚好到期的情况？](lesson05_payment_clock/README.md) | 用 Clock 固定当前时间 | ★★★☆☆ | 无需等待或改系统时间就能重现边界 |
+| 6 | [门店订单日报](lesson06_order_report/README.md) | 按日期筛选、分组和汇总 | ★★★★☆ | 传入日期和时区，得到可核对的订单号、数量和金额 |
+
+第 1 练提供方法签名和自查代码。第 2～4 练给需求及样例，在对应目录自己新建类。第 5 练提取支付规则并接入时钟。第 6 练自己设计日报。
+
+## 时间类型选型自测
+
+读每一行时先遮住右侧两列，自己说出适合的类型和理由。
+
+| 需求 | 类型 | 为什么 |
+| --- | --- | --- |
+| 订单在全球唯一的创建时刻 | `Instant` | 各门店显示不同，事件发生的先后顺序相同 |
+| 支付窗口有 30 分钟 | `Duration` | 关心实际经过的时间 |
+| 顾客选择的配送日期 | `LocalDate` | 只需要年月日 |
+| 门店每天的打烊时间 | `LocalTime` | 只需要时分秒 |
+| 门店预约单上填写的日期和时间 | `LocalDateTime` | 还要结合门店时区才能确定时刻，夏令时切换时需处理歧义 |
+| 一个月的日历跨度 | `Period` | 月份天数会变，按日历计算 |
+| 上海门店看到的下单时间 | `ZonedDateTime` | 同时包含当地日期、时间和时区规则 |
+
+自测题：如果一条消息只有 `2026-06-01 09:00:00`，你还需要问清什么，才能和另一国门店的订单比较先后？
+
+[返回项目目录](../../../../../../README.md)
