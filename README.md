@@ -4,7 +4,7 @@
 
 ## 当前进度
 
-[第 10 章 · 日期与时间](src/main/java/org/example/chapter10_datetime/README.md) 的教程已读完。接下来从[支付倒计时](src/main/java/org/example/chapter10_datetime/lesson01_payment_window/README.md)开始，使用 `java.time` 完成六道练习。
+[第 10 章 · 日期与时间](src/main/java/org/example/chapter10_datetime/README.md) 已进入[综合练习 · 订单支付与门店日报](src/main/java/org/example/chapter10_datetime/lesson06_order_report/README.md)。
 
 ## 练习节奏
 
