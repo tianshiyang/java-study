@@ -2,7 +2,7 @@
 
 **★★★★★**　把“上海门店，3 笔，9000 分”保存到文件，第二次运行要追加还是覆盖？
 
-跟敲时在本包新建 Class `TextFileDemo`。用 `Files.writeString`、`readString` 写入和读回小文件。明确 UTF-8 编码，比较默认覆盖与 `CREATE`、`APPEND` 的组合。
+跟敲时在本包新建 Class `TextFileDemo`。从 [store.txt](../io_data/store.txt) 读取门店名，在同一目录中写入 `report.txt`，再读回并核对。明确 UTF-8 编码，比较默认覆盖与 `CREATE`、`APPEND` 的组合。
 
 **改一处看结果**　先写两次，再改为追加。检查换行和中文，比较 `String.length()`、编码后的字节数与 `Files.size`。
 

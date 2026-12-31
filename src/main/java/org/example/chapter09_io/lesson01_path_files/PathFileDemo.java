@@ -1,6 +1,5 @@
 package org.example.chapter09_io.lesson01_path_files;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,7 +11,7 @@ public class PathFileDemo {
          * 实验 01：创建路径对象
          * */
         // 1. 创建目录路径
-        Path dir = Path.of("target", "io-demo", "reports");
+        Path dir = Path.of("src/main/java/org/example/chapter09_io/io_data");
 
         // 2. 拼接文件路径
         Path report = dir.resolve("orders-2026-04-01.txt");

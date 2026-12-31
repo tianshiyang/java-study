@@ -1,6 +1,18 @@
 # 9 IO
 
-**当前进度 · 已规划，待开始 [第 1 节 · 文件与目录](lesson01_path_files/README.md)**
+**当前进度 · [第 2 节 · 小文本与 UTF-8](lesson02_text_files/README.md)**
+
+## 全章共用的练习文件
+
+以项目根目录为工作目录，统一使用 `Path.of("src/main/java/org/example/chapter09_io/io_data")`。读写、复制、移动、删除和模拟上传下载都在这个目录中完成。删除和覆盖只用练习生成的文件或副本。
+
+| 文件 | 用途 |
+| --- | --- |
+| [store.txt](io_data/store.txt) | UTF-8 中文门店名，练习读取和字节计数 |
+| [orders.csv](io_data/orders.csv) | 5 笔已支付订单，含表头、UTC 支付时间和金额（分） |
+| [sample.bin](io_data/sample.bin) | 10 字节附件，练习分块复制与传输 |
+| [template.txt](io_data/template.txt) | 第 5 节和综合练习使用的日报模板 |
+| `report.txt` | 第 2 节的写入目标，可以反复覆盖、追加 |
 
 上一章的门店日报能在控制台看到订单号和金额。现在换个场景，财务要把日报下载到电脑上，下次还要导入一份对账文件。学完本章，你要能决定数据放在哪里、按字节还是按字符处理、一次读多少，以及谁负责关闭资源。
 
