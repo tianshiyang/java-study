@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 
 public class LargeFileDemo {
     private static final Path DATA_DIR =
@@ -36,7 +37,9 @@ public class LargeFileDemo {
         Path source2 = DATA_DIR.resolve("orders-large.csv");
         generateOrders(source2, 1_000_000);
         System.out.println("文件大小：" + Files.size(source2) / 1024 / 1024 + " MB");
-        System.out.println(Files.lines(source2).count());
+        try (Stream<String> lines = Files.lines(source2)) {
+            System.out.println(lines.skip(1).count());
+        }
     }
 
     private static void generateOrders(Path path, int size) throws IOException {
