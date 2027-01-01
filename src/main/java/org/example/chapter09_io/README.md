@@ -1,6 +1,6 @@
 # 9 IO
 
-**当前进度 · [第 2 节 · 小文本与 UTF-8](lesson02_text_files/README.md)**
+**当前进度 · [第 8 节 · 门店订单对账](lesson08_practice/README.md)**
 
 ## 全章共用的练习文件
 
@@ -10,6 +10,7 @@
 | --- | --- |
 | [store.txt](io_data/store.txt) | UTF-8 中文门店名，练习读取和字节计数 |
 | [orders.csv](io_data/orders.csv) | 5 笔已支付订单，含表头、UTC 支付时间和金额（分） |
+| [orders-invalid.csv](io_data/orders-invalid.csv) | 第 8 节练习定位错误，第 3 行为空，第 4 行金额无效 |
 | [sample.bin](io_data/sample.bin) | 10 字节附件，练习分块复制与传输 |
 | [template.txt](io_data/template.txt) | 第 5 节和综合练习使用的日报模板 |
 | `report.txt` | 第 2 节的写入目标，可以反复覆盖、追加 |
