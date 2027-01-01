@@ -18,7 +18,6 @@ public class OrderService {
 
     // 01 逐行导入 UTF-8 支付明细，保留原顺序，输入流由调用方关闭
     public List<Order> importOrders(InputStream in) throws IOException {
-        // TODO 跳过表头和空白行，将每条明细转成 Order。先跑通 01，再补 04 的校验。
         BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
 
         List<Order> orders = new ArrayList<>();
@@ -45,12 +44,30 @@ public class OrderService {
 
     // 02 按门店当地日期汇总订单号和实付金额
     public OrderReport generateReport(List<Order> orders, LocalDate date, ZoneId zone) {
-        // TODO 按支付时刻筛选，包含当天零点，排除次日零点。无成交时返回空订单号列表和 0 分。
-        return null;
+        List<String> orderNos = new ArrayList<>();
+        long total = 0;
+
+        for (Order order : orders) {
+            // 将支付时刻转化为门店当地日期
+            LocalDate paidDate = order.paidAt().atZone(zone).toLocalDate();
+
+            if (paidDate.equals(date)) {
+                orderNos.add(order.orderNo());
+                total += order.amountInCents();
+            }
+        }
+        return new OrderReport(date, zone, orderNos, total);
     }
 
     // 03 填充模板，向调用方提供的输出流写入 UTF-8 日报
     public void exportReport(OrderReport report, OutputStream out) throws IOException {
-        // TODO 替换 template 中的四个占位符，保留换行。若使用 Writer，记得刷新，不要关闭 out。
+        String text = template.replace("{store}", report.zone().getId())
+            .replace("{date}", report.date().toString())
+            .replace("{count}", String.valueOf(report.orderNos().size()))
+            .replace("{amountInCents}", String.valueOf(report.totalInCents()));
+
+        Writer writer = new OutputStreamWriter(out, StandardCharsets.UTF_8);
+        writer.write(text);
+        writer.flush();
     }
 }
