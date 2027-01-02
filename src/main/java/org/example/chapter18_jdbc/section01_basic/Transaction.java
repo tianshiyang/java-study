@@ -10,16 +10,15 @@ public class Transaction {
         String username = "root";
         String password = "root123";
         try (Connection conn = DriverManager.getConnection(url, username, password)) {
+            conn.setAutoCommit(false);
             try {
-                conn.setAutoCommit(false);
                 // insert
                 // update
                 // delete
-            } catch (SQLException e) {
+                conn.commit();
+            } catch (SQLException | RuntimeException e) {
                 conn.rollback();
-            } finally {
-                conn.setAutoCommit(true);
-                conn.close();
+                throw e;
             }
         }
     }
